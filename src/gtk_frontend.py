@@ -17,9 +17,9 @@ class MapApp(Gtk.Application):
     def do_activate(self):
         win = Gtk.ApplicationWindow(application=self)
         win.set_default_size(800, 600)
-        win.set_title("GTK4 + libshumate + colormap overlay (local tile server)")
+        win.set_title("GTK4 Frontend For Weather Router")
 
-        Shumate.set_user_agent("gtk-shumate-colormap-demo/0.1 (you@example.com)")
+        Shumate.set_user_agent("gtk-shumate-colormap-demo/0.1")
 
         base_source = Shumate.RasterRenderer.new_from_url(
             "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -42,7 +42,7 @@ class MapApp(Gtk.Application):
         if self.tile_address is not None:
             self.logger.info(f"Adding tile server {self.tile_address}:{self.tile_port}")
             overlay_source = Shumate.RasterRenderer.new_from_url(
-                f"{self.tile_address}:{self.tile_port}/colormap/{{z}}/{{x}}/{{y}}.png"
+                f"{self.tile_address}:{self.tile_port}/ecmwf_msl/{{z}}/{{x}}/{{y}}.png"
             )
             overlay_source.set_property("id", "colormap-demo")
             overlay_source.set_property("name", "Example colormap layer")
@@ -63,5 +63,5 @@ if __name__ == "__main__":
     my_tiles_server = TilesServer()
     my_tiles_server.run()
     logger.info(f"local tile server on 127.0.0.1:{my_tiles_server.port}")
-    MapApp(tile_address=my_tiles_server.address,
+    MapApp(tile_address=f"http://{my_tiles_server.address}",
            tile_port=my_tiles_server.port).run()
